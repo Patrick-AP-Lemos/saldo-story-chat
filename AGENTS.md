@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Bank data lives in src/lib/bank/data.ts (fixed fictitious Plaid-sandbox-style set); all calculations in src/lib/bank/tools.ts as pure functions, tested in src/test/bank-rules.test.ts. Why: the model must only read data through tools, never compute or invent it.
+- Chat agent: src/lib/chat.server.ts runs a Responses-API tool loop on the Lovable AI Gateway; UI cards/tables/charts come from tool results stored in messages.blocks, not from model text. Why: displayed numbers stay exact.
+- Swapping to a real integration (Plaid/MCP) means replacing the tool executors in tools.ts, keeping the same Block shapes.

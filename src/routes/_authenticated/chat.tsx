@@ -45,6 +45,7 @@ function ChatPage() {
   const send = useServerFn(sendChatMessage);
   const [text, setText] = useState("");
   const [pendingText, setPendingText] = useState<string | null>(null);
+  const [localMessages, setLocalMessages] = useState<Msg[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -58,28 +59,31 @@ function ChatPage() {
     },
   });
 
+  const fetchMessages = async (conversationId: string): Promise<Msg[]> => {
+    const { data, error } = await supabase.from("messages").select("id, role, content, blocks").eq("conversation_id", conversationId).order("created_at");
+    if (error) throw error;
+    return data.map((m) => ({ ...m, blocks: (m.blocks as unknown as Block[] | null) ?? null }));
+  };
+
   const msgs = useQuery({
     queryKey: ["messages", activeId ?? "new"],
     enabled: !!activeId,
-    queryFn: async (): Promise<Msg[]> => {
-      const { data, error } = await supabase.from("messages").select("id, role, content, blocks").eq("conversation_id", activeId ?? "").order("created_at");
-      if (error) throw error;
-      return data.map((m) => ({ ...m, blocks: (m.blocks as unknown as Block[] | null) ?? null }));
-    },
+    queryFn: () => fetchMessages(activeId ?? ""),
   });
 
   const mutation = useMutation({
     mutationFn: (input: { conversationId: string | null; text: string }) => send({ data: input }),
     onSuccess: async (res) => {
       if (res.error) setError(res.error);
-      await qc.invalidateQueries({ queryKey: ["messages", res.conversationId] });
+      // Seed the saved cache before navigating or releasing the local conversation.
+      await qc.fetchQuery({ queryKey: ["messages", res.conversationId], queryFn: () => fetchMessages(res.conversationId), staleTime: 0 });
       await qc.invalidateQueries({ queryKey: ["conversations"] });
-      if (res.conversationId !== activeId) navigate({ search: { c: res.conversationId } });
+      if (res.conversationId !== activeId) await navigate({ search: { c: res.conversationId } });
+      setLocalMessages(null);
       setPendingText(null);
     },
     onError: () => {
       setError("Não foi possível enviar a mensagem. Verifique sua conexão e tente novamente.");
-      setPendingText(null);
     },
   });
 
@@ -93,7 +97,7 @@ function ChatPage() {
     },
   });
 
-  const messages = activeId ? (msgs.data ?? []) : [];
+  const messages = localMessages ?? (activeId ? (msgs.data ?? []) : []);
   const loading = mutation.isPending;
 
   useEffect(() => {
@@ -104,6 +108,7 @@ function ChatPage() {
     const v = value.trim();
     if (!v || loading) return;
     setError(null);
+    setLocalMessages(messages);
     setPendingText(v);
     setText("");
     mutation.mutate({ conversationId: activeId ?? null, text: v });
@@ -181,15 +186,7 @@ function ChatPage() {
             <Assistant>
               <p>Olá! Sou o assistente do <strong>DIO.Bank</strong>. Posso mostrar suas contas, saldos e transações e explicar seus gastos em linguagem simples.</p>
               <p className="mt-1 text-muted-foreground">Esta é uma demonstração: todos os dados são fictícios e os valores estão em dólar (US$). Não faço pagamentos nem transferências.</p>
-              {messages.length === 0 && !pendingText && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} disabled={loading} onClick={() => submit(s)} className="rounded-full border border-primary/30 bg-accent px-3 py-1.5 text-sm text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-50">
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {messages.length === 0 && !pendingText && !loading && <Suggestions onSelect={submit} />}
             </Assistant>
 
             {msgs.isError && <p className="text-sm text-destructive">Não foi possível carregar esta conversa.</p>}
@@ -203,10 +200,11 @@ function ChatPage() {
                     {m.blocks?.map((b, i) => <BlockView key={i} block={b} />)}
                     <div className="md text-foreground"><ReactMarkdown>{m.content}</ReactMarkdown></div>
                   </div>
+                  {!loading && <Suggestions onSelect={submit} />}
                 </Assistant>
               ),
             )}
-            {pendingText && loading && <UserBubble>{pendingText}</UserBubble>}
+            {pendingText && <UserBubble>{pendingText}</UserBubble>}
             {loading && (
               <Assistant>
                 <div className="flex items-center gap-2 text-muted-foreground" role="status">
@@ -249,6 +247,18 @@ function ChatPage() {
           <p className="mx-auto mt-1.5 max-w-3xl text-[11px] text-muted-foreground">Enter envia · Shift+Enter quebra linha · Somente consulta de dados fictícios</p>
         </form>
       </div>
+    </div>
+  );
+}
+
+function Suggestions({ onSelect }: { onSelect: (text: string) => void }) {
+  return (
+    <div className="mt-3 flex min-w-0 gap-1.5 overflow-x-auto pb-1" aria-label="Sugestões de consulta">
+      {SUGGESTIONS.map((suggestion) => (
+        <Button key={suggestion} type="button" variant="outline" size="sm" onClick={() => onSelect(suggestion)} className="h-7 shrink-0 rounded-full border-primary/30 bg-accent px-2.5 text-xs text-accent-foreground hover:bg-primary hover:text-primary-foreground">
+          {suggestion}
+        </Button>
+      ))}
     </div>
   );
 }

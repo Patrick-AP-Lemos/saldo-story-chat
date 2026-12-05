@@ -22,7 +22,22 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 
 function TxTable({ rows }: { rows: TxRow[] }) {
   return (
-    <div className="overflow-x-auto">
+    <>
+    <ul className="divide-y sm:hidden">
+      {rows.map((r) => (
+        <li key={r.id} className="space-y-1 py-3 text-sm">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+            <span className="min-w-0 break-words font-medium">{r.description}</span>
+            <span className={`shrink-0 text-right whitespace-nowrap font-medium ${r.direction === "Entrada" ? "text-success" : "text-foreground"}`}>
+              {r.direction === "Entrada" ? "+ " : "− "}{formatUSD(r.amount)}
+              <span className="block text-[11px] font-normal text-muted-foreground">{r.direction}</span>
+            </span>
+          </div>
+          <p className="break-words text-xs text-muted-foreground">{formatDateBR(r.date)} · {r.account} · {r.category}</p>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden overflow-x-auto sm:block">
       <table className="w-full min-w-[520px] text-sm">
         <thead>
           <tr className="border-b text-left text-xs text-muted-foreground">
@@ -49,6 +64,7 @@ function TxTable({ rows }: { rows: TxRow[] }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -115,6 +131,7 @@ export function BlockView({ block }: { block: Block }) {
       );
     }
     case "transactions": {
+      if (block.count === 0) return null;
       const pending = block.rows.filter((r) => r.status === "Pendente");
       const posted = block.rows.filter((r) => r.status === "Confirmada");
       return (
@@ -134,6 +151,7 @@ export function BlockView({ block }: { block: Block }) {
       );
     }
     case "categories":
+      if (block.analyzed === 0) return null;
       return (
         <Shell title="Gastos por categoria">
           <Period start={block.period.start} end={block.period.end} count={block.analyzed} />

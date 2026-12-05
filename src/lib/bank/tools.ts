@@ -22,6 +22,11 @@ export type Block =
 
 export type Period = { start: string; end: string };
 
+export function getDataPeriod(): Period {
+  const dates = TRANSACTIONS.map((tx) => tx.date).sort();
+  return { start: dates[0] ?? REFERENCE_DATE, end: dates.at(-1) ?? REFERENCE_DATE };
+}
+
 export type AccountRow = {
   id: string;
   name: string;
@@ -64,16 +69,17 @@ function toRow(tx: Transaction): TxRow {
 type Filter = { start_date?: string | null; end_date?: string | null; account_id?: string | null };
 
 function filterTx(f: Filter): { list: Transaction[]; period: Period } {
+  const defaultPeriod = getDataPeriod();
+  const period = { start: f.start_date ?? defaultPeriod.start, end: f.end_date ?? defaultPeriod.end };
   const list = TRANSACTIONS.filter(
     (tx) =>
-      (!f.start_date || tx.date >= f.start_date) &&
-      (!f.end_date || tx.date <= f.end_date) &&
+      tx.date >= period.start &&
+      tx.date <= period.end &&
       (!f.account_id || tx.account_id === f.account_id),
   ).sort((a, b) => b.date.localeCompare(a.date));
-  const dates = TRANSACTIONS.map((tx) => tx.date).sort();
   return {
     list,
-    period: { start: f.start_date ?? dates[0] ?? REFERENCE_DATE, end: f.end_date ?? REFERENCE_DATE },
+    period,
   };
 }
 
@@ -98,7 +104,7 @@ export function listTransactions(f: Filter & { limit?: number | null }) {
   const rows = list.slice(0, f.limit ?? list.length).map(toRow);
   return {
     data: { period, count: rows.length, transactions: rows },
-    block: { type: "transactions", title: "Transações", period, count: rows.length, rows } as Block,
+    ...(rows.length > 0 ? { block: { type: "transactions", title: "Transações", period, count: rows.length, rows } as Block } : {}),
   };
 }
 
@@ -156,7 +162,7 @@ export function summarizeByCategory(f: Filter & { category?: string | null }) {
       note: "Gastos consideram apenas transações confirmadas com saída. Transferências, pagamentos de fatura e entradas ficam fora dos gastos. Pendentes aparecem à parte.",
       available_categories: Object.values(CATEGORY_LABELS),
     },
-    block: { type: "categories", ...result } as Block,
+    ...(list.length > 0 ? { block: { type: "categories", ...result } as Block } : {}),
   };
 }
 
@@ -168,12 +174,17 @@ export const TOOL_DEFS = [
   { type: "function" as const, name: "summarize_by_category", description: "Resumo de gastos por categoria, separando transferências, entradas e pendentes. Categoria opcional em português (ex.: Alimentação).", strict: false, parameters: { type: "object", properties: { start_date: { type: "string" }, end_date: { type: "string" }, account_id: { type: "string" }, category: { type: "string" } }, additionalProperties: false } },
 ];
 
-export function runTool(name: string, rawArgs: string): { data: unknown; block?: Block } {
+export function runTool(name: string, rawArgs: string, options?: { useFullPeriod: boolean }): { data: unknown; block?: Block } {
   let args: Record<string, unknown> = {};
   try {
     args = JSON.parse(rawArgs || "{}") as Record<string, unknown>;
   } catch {
     return { data: { error: "Argumentos inválidos" } };
+  }
+  if (options?.useFullPeriod) {
+    const period = getDataPeriod();
+    args["start_date"] = period.start;
+    args["end_date"] = period.end;
   }
   const s = (k: string) => (typeof args[k] === "string" ? (args[k] as string) : null);
   switch (name) {

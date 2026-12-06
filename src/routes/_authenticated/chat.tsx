@@ -186,7 +186,7 @@ function ChatPage() {
             <Assistant>
               <p>Olá! Sou o assistente do <strong>DIO.Bank</strong>. Posso mostrar suas contas, saldos e transações e explicar seus gastos em linguagem simples.</p>
               <p className="mt-1 text-muted-foreground">Esta é uma demonstração: todos os dados são fictícios e os valores estão em dólar (US$). Não faço pagamentos nem transferências.</p>
-              {messages.length === 0 && !pendingText && !loading && <Suggestions onSelect={submit} />}
+              {messages.length === 0 && !pendingText && !loading && <Suggestions onSelect={submit} wrap />}
             </Assistant>
 
             {msgs.isError && <p className="text-sm text-destructive">Não foi possível carregar esta conversa.</p>}
@@ -251,9 +251,9 @@ function ChatPage() {
   );
 }
 
-function Suggestions({ onSelect }: { onSelect: (text: string) => void }) {
+function Suggestions({ onSelect, wrap = false }: { onSelect: (text: string) => void; wrap?: boolean }) {
   return (
-    <div className="mt-3 flex min-w-0 gap-1.5 overflow-x-auto pb-1" aria-label="Sugestões de consulta">
+    <div className={`mt-3 flex min-w-0 gap-1.5 pb-1 ${wrap ? "flex-wrap" : "overflow-x-auto"}`} aria-label="Sugestões de consulta">
       {SUGGESTIONS.map((suggestion) => (
         <Button key={suggestion} type="button" variant="outline" size="sm" onClick={() => onSelect(suggestion)} className="h-7 shrink-0 rounded-full border-primary/30 bg-accent px-2.5 text-xs text-accent-foreground hover:bg-primary hover:text-primary-foreground">
           {suggestion}

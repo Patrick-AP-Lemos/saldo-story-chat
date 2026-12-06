@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
-import { formatDateBR, formatUSD, NOT_INFORMED } from "@/lib/bank/format";
+import { formatDateBR, formatUSD } from "@/lib/bank/format";
 import type { Block, TxRow } from "@/lib/bank/tools";
 
 function Period({ start, end, count }: { start: string; end: string; count: number }) {
@@ -109,9 +109,12 @@ export function BlockView({ block }: { block: Block }) {
             <div className="space-y-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase">Contas</p>
               {money.map((a) => (
-                <div key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
-                  <span className="truncate">{a.name}</span>
-                  <span className="text-right">Atual {formatUSD(a.current)} · Disponível {formatUSD(a.available)}</span>
+                <div key={a.id} className="flex flex-col gap-0.5 text-sm sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-2">
+                  <span className="break-words">{a.name}</span>
+                  <span className="sm:text-right">
+                    Atual {formatUSD(a.current)}
+                    {a.available !== null && <>{` · Disponível ${formatUSD(a.available)}`}</>}
+                  </span>
                 </div>
               ))}
             </div>
@@ -120,9 +123,13 @@ export function BlockView({ block }: { block: Block }) {
             <div className="space-y-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase">Cartões (dívidas e limites)</p>
               {debts.map((a) => (
-                <div key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
-                  <span className="truncate">{a.name}</span>
-                  <span className="text-right">Dívida {formatUSD(a.current)} · Crédito disponível {formatUSD(a.available)} · Limite {a.limit === null ? NOT_INFORMED : formatUSD(a.limit)}</span>
+                <div key={a.id} className="flex flex-col gap-0.5 text-sm sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-2">
+                  <span className="break-words">{a.name}</span>
+                  <span className="sm:text-right">
+                    Dívida {formatUSD(a.current)}
+                    {a.available !== null && <>{` · Crédito disponível ${formatUSD(a.available)}`}</>}
+                    {a.limit !== null && <>{` · Limite ${formatUSD(a.limit)}`}</>}
+                  </span>
                 </div>
               ))}
             </div>

@@ -10,7 +10,7 @@ pode consultar contas, saldos e transações e explicar gastos em linguagem
 simples, usando MCP (Model Context Protocol) para acessar documentação e dados
 financeiros de teste.
 
-- **App publicado:** <URL_DO_APP_PUBLICADO>
+- **App publicado:** https://saldo-story-chat.lovable.app
 - **Repositório:** https://github.com/Patrick-AP-Lemos/saldo-story-chat
 
 ## 1. Onde o cliente está e o que o assistente responde

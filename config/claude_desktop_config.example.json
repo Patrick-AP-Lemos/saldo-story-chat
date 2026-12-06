@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "plaid": {
+      "command": "C:\\Users\\SEU_USUARIO\\.local\\bin\\uvx.exe",
+      "args": ["--with", "plaid-python==47.0.0", "mcp-server-plaid"],
+      "env": {
+        "PLAID_CLIENT_ID": "COLE_AQUI_O_CLIENT_ID_DO_SANDBOX",
+        "PLAID_SECRET": "COLE_AQUI_O_SECRET_DE_SANDBOX"
+      }
+    },
+    "plaid-extra": {
+      "command": "C:\\Users\\SEU_USUARIO\\.local\\bin\\uv.exe",
+      "args": [
+        "run",
+        "--with",
+        "mcp<2",
+        "python",
+        "C:\\CAMINHO\\DO\\REPOSITORIO\\mcp\\plaid_sandbox_tools_server.py"
+      ],
+      "env": {
+        "PLAID_CLIENT_ID": "COLE_AQUI_O_CLIENT_ID_DO_SANDBOX",
+        "PLAID_SECRET": "COLE_AQUI_O_SECRET_DE_SANDBOX"
+      }
+    }
+  }
+}

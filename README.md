@@ -163,8 +163,32 @@ telas, reforcei a confiança nas respostas de um assistente financeiro:
 
 ## 6. Evidências
 
-Prints das tabelas e do chat (sem chaves, tokens ou senhas visíveis) em
-[`evidencias/`](evidencias/).
+Prints do uso dos servidores MCP e do app. Nenhum mostra chaves, tokens ou
+senhas. Todos os dados são fictícios.
+
+**Pluggy (somente documentação).** O assistente lista os endpoints do grupo
+*Transaction* sem consultar contas nem escrever nada.
+
+![Pluggy: endpoints do grupo Transaction](evidencias/01-pluggy-docs-endpoints-transaction.png)
+
+**Plaid (documentação).** O que é um Item de Sandbox e para que servem
+`/accounts/get` e `/transactions/get`.
+
+![Plaid: Item de Sandbox](evidencias/02a-plaid-docs-item-sandbox.png)
+![Plaid: accounts/get e transactions/get](evidencias/02b-plaid-docs-accounts-transactions-get.png)
+![Plaid: fontes consultadas](evidencias/02c-plaid-docs-fontes.png)
+
+**Plaid Sandbox (dados de teste, servidor `plaid-extra`).** Criação de um Item
+no First Platypus Bank, tabela de contas, cinco transações mais recentes e
+observações. O token fica só no servidor.
+
+![Item criado e período](evidencias/03a-plaid-extra-item-criado.png)
+![Tabela de contas](evidencias/03b-plaid-extra-tabela-contas.png)
+![Transações recentes e observações](evidencias/03c-plaid-extra-transacoes-observacoes.png)
+
+**App publicado.** Saudação com o aviso de que os dados são fictícios.
+
+![DIO.Bank: aviso de dados fictícios](evidencias/04-app-aviso-dados-ficticios.png)
 
 ## Estrutura do repositório
 

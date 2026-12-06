@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatUSD } from "@/lib/bank/format";
-import { getBalances, recentTransactions, summarizeByCategory } from "@/lib/bank/tools";
+import { getBalances, getDataPeriod, listTransactions, recentTransactions, runTool, summarizeByCategory } from "@/lib/bank/tools";
 
 describe("regras bancárias", () => {
   it("formata USD sem converter", () => {
@@ -25,5 +25,34 @@ describe("regras bancárias", () => {
     expect(data.spending[0]?.total).toBeCloseTo(1026.9);
     expect(data.pendingCount).toBe(2);
     expect(data.spending.some((s) => s.category.startsWith("Transferência"))).toBe(false);
+  });
+  it("usa os extremos dos dados como período padrão em todas as consultas de período", () => {
+    const period = { start: "2026-10-20", end: "2026-11-29" };
+    expect(getDataPeriod()).toEqual(period);
+    expect(listTransactions({}).data.period).toEqual(period);
+    expect(recentTransactions({}).data.period).toEqual(period);
+    expect(summarizeByCategory({}).data.period).toEqual(period);
+    expect(listTransactions({}).data.count).toBe(22);
+  });
+  it("sem período pedido ignora datas escolhidas pelo modelo e repete o mesmo total", () => {
+    const full = summarizeByCategory({ category: "Alimentação" });
+    const result = runTool("summarize_by_category", JSON.stringify({ category: "Alimentação", start_date: "2026-11-01", end_date: "2026-11-30" }), { useFullPeriod: true });
+    expect(result.data).toEqual(full.data);
+    expect(full.data.spending[0]?.total).toBeCloseTo(1026.9);
+  });
+  it("respeita datas explicitamente pedidas", () => {
+    const result = runTool("summarize_by_category", JSON.stringify({ category: "Alimentação", start_date: "2026-11-01", end_date: "2026-11-30" }), { useFullPeriod: false });
+    expect(result.block?.type).toBe("categories");
+    if (result.block?.type !== "categories") throw new Error("Resumo ausente");
+    expect(result.block.spending[0]?.total).toBe(1012);
+    expect(result.block.period).toEqual({ start: "2026-11-01", end: "2026-11-30" });
+  });
+  it("sem registros no período não produz gráfico nem tabela", () => {
+    const filter = { start_date: "2025-01-01", end_date: "2025-01-31" };
+    const summary = summarizeByCategory(filter);
+    expect(summary.data.analyzed).toBe(0);
+    expect(summary.data.period).toEqual({ start: "2025-01-01", end: "2025-01-31" });
+    expect(summary.block).toBeUndefined();
+    expect(listTransactions(filter).block).toBeUndefined();
   });
 });

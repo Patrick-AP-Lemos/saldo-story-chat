@@ -111,10 +111,9 @@ export function listTransactions(f: Filter & { limit?: number | null }) {
 export function recentTransactions(f: { account_id?: string | null }) {
   const { list, period } = filterTx(f);
   const rows = list.slice(0, 5).map(toRow);
-  const p = { start: rows[rows.length - 1]?.date ?? period.start, end: rows[0]?.date ?? period.end };
   return {
-    data: { period: p, count: rows.length, transactions: rows },
-    block: { type: "transactions", title: "5 transações mais recentes", period: p, count: rows.length, rows } as Block,
+    data: { period, count: rows.length, transactions: rows },
+    ...(rows.length > 0 ? { block: { type: "transactions", title: "5 transações mais recentes", period, count: rows.length, rows } as Block } : {}),
   };
 }
 

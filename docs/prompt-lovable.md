@@ -49,3 +49,11 @@ explica, sem gráfico zerado.
 Dois detalhes encontrados na segunda rodada de testes:
 
 > Ajuste somente estes 2 pontos: (1) Na saudação, antes da primeira pergunta, mostre todas as sugestões visíveis, quebrando em várias linhas, sem barra de rolagem horizontal; depois das respostas, mantenha a linha compacta como está. (2) No card "Saldos", em telas estreitas: não corte os nomes das contas (use quebra de linha ou empilhe o nome acima e os valores abaixo); na lista de cartões, mostre o nome de cada cartão, como aparece nos dados, antes dos valores; quando limite ou crédito disponível não existir, omita o campo em vez de escrever "Não informado". Não altere mais nada (textos, números, cores, funcionalidades) e não publique.
+
+### Ajuste 3 — respostas sem IA e campo de mensagem em telas estreitas
+
+Motivo: depois de publicar, o saldo mensal gratuito de IA do projeto acabou e o
+app passou a mostrar um aviso técnico em toda pergunta. Para a demonstração
+continuar funcionando, as sugestões principais passaram a responder por código.
+
+> Faça somente estes ajustes, sem mudar o que já funciona e sem publicar. 1) Respostas sem IA: as 5 sugestões da saudação (Mostrar minhas contas, Consultar saldos, Ver últimas transações, Quanto gastei com alimentação?, Resumir minhas movimentações) devem ser respondidas direto por código, com os dados locais e as mesmas regras e cards de hoje (período e quantidade de registros declarados, pendentes à parte, transferências e pagamentos de fatura fora do consumo, valores em US$), sem chamar o modelo de IA. As perguntas digitadas livremente continuam usando a IA. Quando a IA estiver sem créditos ou falhar, mostre uma mensagem curta e amigável, como "A IA está indisponível agora. As sugestões abaixo continuam funcionando.", junto das 5 sugestões, no lugar do aviso técnico atual. Os resultados devem ser os mesmos de hoje: Alimentação US$ 1.026,90 em 4 transações, gasto confirmado total US$ 2.231,15, período 20/10/2026 a 29/11/2026, 22 registros. 2) Campo de mensagem em telas muito estreitas (cerca de 320 px): o texto "Pergunte sobre contas, saldos ou gastos..." não pode ficar cortado nem gerar barra de rolagem; use um texto mais curto, como "Pergunte sobre suas contas", e/ou deixe o campo quebrar linha sem rolagem interna. Não altere dados, textos, cores nem outras funcionalidades. Não publique.

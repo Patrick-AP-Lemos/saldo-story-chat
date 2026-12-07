@@ -135,6 +135,12 @@ uma segunda rodada de 22 itens):
    zeradas;
 8. no card de saldos, nomes de conta e de cartão não são mais cortados, e
    campos ausentes são omitidos em vez de repetir "Não informado".
+9. as cinco sugestões da saudação passaram a ser respondidas direto por
+   código, com os dados locais, sem chamar o modelo de IA. Se a IA ficar sem
+   créditos ou falhar, o app mostra uma mensagem amigável e as sugestões
+   continuam funcionando;
+10. o campo de mensagem em telas muito estreitas deixou de cortar o texto
+    (agora "Pergunte sobre suas contas").
 
 ## 4. Melhoria escolhida
 
@@ -148,6 +154,9 @@ telas, reforcei a confiança nas respostas de um assistente financeiro:
   consumo;
 - o assistente **recusa** pedidos de segredos e de operações de escrita, e
   trata consultas sem dados com uma explicação honesta.
+- as consultas principais funcionam **mesmo sem IA**: o plano gratuito tem um
+  saldo mensal de IA limitado, e quando ele acaba as sugestões continuam
+  respondendo por código.
 
 ## 5. Limitações e próximos passos
 
@@ -160,6 +169,15 @@ telas, reforcei a confiança nas respostas de um assistente financeiro:
   depois.
 - Conversão de dólar para real, usando a PTAX do Banco Central como
   multiplicador declarado na tela, foi estudada e ficou como evolução.
+- **Perguntas digitadas livremente dependem de IA.** O app publicado usa a
+  franquia gratuita mensal de créditos de IA do Lovable. Quando ela se esgota,
+  essas perguntas deixam de ser respondidas e o app mostra uma mensagem
+  amigável. As cinco sugestões da saudação (como "Mostrar minhas contas")
+  continuam funcionando, pois são respondidas direto por código, sem IA. A
+  franquia é renovada no início de cada mês.
+- **Novas atualizações virão.** A Etapa 2 (backend real consultando o sandbox
+  da Plaid ou a Pluggy via MCP) e a conversão de dólar para real serão
+  entregues em atualizações futuras deste repositório.
 
 ## 6. Evidências
 
@@ -189,6 +207,13 @@ observações. O token fica só no servidor.
 **App publicado.** Saudação com o aviso de que os dados são fictícios.
 
 ![DIO.Bank: aviso de dados fictícios](evidencias/04-app-aviso-dados-ficticios.png)
+
+O app responde às contas e aos saldos no desktop e no celular, com o histórico
+de conversas por usuário.
+
+![DIO.Bank no celular: contas](evidencias/05-app-celular-mostrar-contas.png)
+![DIO.Bank no celular: histórico](evidencias/06-app-celular-historico.png)
+![DIO.Bank no desktop: contas e saldos](evidencias/07-app-desktop-contas-e-saldos.png)
 
 ## Estrutura do repositório
 

@@ -36,3 +36,4 @@ use the editor.
 
 - Keep the rendered conversation snapshot until saved messages are fetched and navigation completes; this prevents the first-send empty-state flash.
 - Apply date defaults and private-request guards in code before/around the tool loop; prompts alone cannot guarantee reproducible periods or refusals.
+- The 5 greeting suggestions are answered deterministically by src/lib/quick-answers.ts (no AI call); free text uses the AI. Why: suggestions must work even when AI is unavailable.

@@ -218,7 +218,10 @@ function ChatPage() {
               </Assistant>
             )}
             {error && (
-              <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>
+              <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {error}
+                {!loading && <Suggestions onSelect={submit} wrap />}
+              </div>
             )}
             <div ref={endRef} />
           </div>
@@ -237,8 +240,8 @@ function ChatPage() {
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKey}
               maxLength={2000}
-              placeholder="Pergunte sobre contas, saldos ou gastos…"
-              className="max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="Pergunte sobre suas contas"
+              className="max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button type="submit" size="icon" className="size-11 rounded-xl" disabled={!text.trim() || loading} aria-label="Enviar">
               <SendHorizontal />

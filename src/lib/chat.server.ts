@@ -2,6 +2,7 @@ import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { REFERENCE_DATE } from "./bank/data";
 import { TOOL_DEFS, runTool, getDataPeriod, type Block } from "./bank/tools";
 
+import { quickAnswer } from "./quick-answers";
 import { hasRequestedPeriod, isPrivateRequest, PRIVATE_REQUEST_REFUSAL } from "./chat-policy";
 
 const INSTRUCTIONS = `Você é o assistente do DIO.Bank, uma demonstração educacional sobre IA, MCP e APIs financeiras. Todos os dados são fictícios. Data de referência: ${REFERENCE_DATE}.
@@ -28,6 +29,8 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
 export async function runAgent(history: ChatTurn[]): Promise<{ text: string; blocks: Block[] }> {
   const latestQuestion = [...history].reverse().find((turn) => turn.role === "user")?.content ?? "";
   if (isPrivateRequest(latestQuestion)) return { text: PRIVATE_REQUEST_REFUSAL, blocks: [] };
+  const quick = quickAnswer(latestQuestion);
+  if (quick) return quick;
   const useFullPeriod = !hasRequestedPeriod(latestQuestion);
   const period = getDataPeriod();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -67,11 +70,9 @@ export async function runAgent(history: ChatTurn[]): Promise<{ text: string; blo
   return { text: "A consulta ficou longa demais. Tente uma pergunta mais específica.", blocks };
 }
 
+export const AI_UNAVAILABLE = "A IA está indisponível agora. As sugestões abaixo continuam funcionando.";
+
 export function describeAgentError(e: unknown): string {
-  if (e instanceof GatewayError) {
-    const name = e.constructor.name;
-    if (name === "RateLimitError") return "Muitas perguntas em pouco tempo. Aguarde alguns segundos e tente de novo.";
-    if (name === "PaymentRequiredError") return "Os créditos de IA deste projeto acabaram. Adicione créditos no workspace para continuar.";
-  }
-  return "Não foi possível responder agora. Tente novamente em instantes.";
+  if (e instanceof GatewayError) console.error("AI gateway:", e.constructor.name);
+  return AI_UNAVAILABLE;
 }

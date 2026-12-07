@@ -23,7 +23,7 @@ describe("proteção do assistente", () => {
     gateway.streamResponse.mockImplementation(async () => (async function* () {
       yield { type: "response.completed", response: { output: [{ type: "message", content: [{ type: "output_text", text: "Consulta válida" }] }] } };
     })());
-    await runAgent([{ role: "user", content: "Consultar saldos" }]);
+    await runAgent([{ role: "user", content: "Qual o saldo da poupança?" }]);
     expect(gateway.streamResponse).toHaveBeenCalledOnce();
   });
   it("não herda o período anterior quando a pergunta atual não o cita", async () => {
@@ -48,5 +48,21 @@ describe("período da pergunta atual", () => {
   });
   it.each(["Gastos em novembro", "De 01/01/2025 a 31/01/2025", "Transações desde 2026-10-25", "Gastos nos últimos 7 dias"])("preserva período em %s", (question) => {
     expect(hasRequestedPeriod(question)).toBe(true);
+  });
+});
+describe("sugestões sem IA", () => {
+  it.each(["Mostrar minhas contas", "Consultar saldos", "Ver últimas transações", "Quanto gastei com alimentação?", "Resumir minhas movimentações"])("%s responde sem chamar a IA", async (content) => {
+    const r = await runAgent([{ role: "user", content }]);
+    expect(r.blocks.length).toBeGreaterThan(0);
+    expect(gateway.streamResponse).not.toHaveBeenCalled();
+  });
+  it("alimentação e resumo mantêm os totais", async () => {
+    const food = await runAgent([{ role: "user", content: "Quanto gastei com alimentação?" }]);
+    expect(food.text).toContain("US$ 1.026,90");
+    expect(food.text).toContain("4 transações");
+    expect(food.text).toContain("20/10/2026 a 29/11/2026");
+    expect(food.text).toContain("22 registros");
+    const sum = await runAgent([{ role: "user", content: "Resumir minhas movimentações" }]);
+    expect(sum.text).toContain("US$ 2.231,15");
   });
 });
